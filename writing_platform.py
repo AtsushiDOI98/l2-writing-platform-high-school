@@ -6,35 +6,6 @@ from io import BytesIO
 from openai import OpenAI
 from streamlit_autorefresh import st_autorefresh
 
-# === Google Drive API 連携用 ===
-from googleapiclient.discovery import build
-from googleapiclient.http import MediaIoBaseUpload
-from google.oauth2.service_account import Credentials
-
-
-# --- Google Drive 保存関数（Google公式API版） ---
-def save_to_drive(excel_bytes: bytes, filename: str, folder_id: str):
-    # サービスアカウント認証
-    creds = Credentials.from_service_account_info(st.secrets["gcp_service_account"])
-    service = build("drive", "v3", credentials=creds)
-
-    # アップロード準備
-    media = MediaIoBaseUpload(
-        BytesIO(excel_bytes),
-        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-    )
-    file_metadata = {"name": filename, "parents": [folder_id]}
-
-    # Drive にアップロード
-    service.files().create(
-        body=file_metadata,
-        media_body=media,
-        fields="id"
-    ).execute()
-
-    return True
-
-
 # --- OpenAI API クライアント ---
 client = OpenAI(api_key=st.secrets["OPENAI_API_KEY"])
 
